@@ -1,3 +1,10 @@
+## 2026-11-30 — Column titles line up with their values (Ali's review of 2026-11-30)
+
+- Every table: all column titles sit on one line (sortable titles no longer sit higher than plain ones) with a hairline under the title row.
+- A text column after a number column now starts 40 px away instead of 24 px, so titles like Total/Progress, Lines/Progress, Price/Offer and Cases and units/Supplier no longer look paired with the wrong values.
+- Columns that only hold row controls no longer show an "Action"/"Details" title (still read out by screen readers).
+- New `tests/table-titles.spec.ts` measures every list page (EN/FA, 1440/1000 px): one title line, title edge within 2 px of its values, 36 px+ gap after number columns, no visible Action title.
+
 ## 2026-11-25 — PR 29 Dashboard, Suppliers, alert and sidebar (Ali's test of 2026-11-20)
 
 - Dashboard: 3 newest items per list with a "Show all (N)" bar, no header View all links, 24 px gaps, blue supplier links, YYYY-MM-DD Activity dates, filled Review/Approve.

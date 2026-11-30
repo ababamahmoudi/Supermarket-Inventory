@@ -545,6 +545,19 @@ export function PageHeader({
     </header>
   );
 }
+/** Captions that only say "this column holds the row's controls". */
+const genericActionCaptions = new Set([
+  "action",
+  "actions",
+  "details",
+  "عملیات",
+  "اقدام",
+  "جزئیات",
+]);
+function genericActionCaption(text: string) {
+  return genericActionCaptions.has(text.trim().toLowerCase());
+}
+
 export function DataTable({
   children,
   className,
@@ -1135,10 +1148,18 @@ export function DataTable({
                   },
                   ...(cell.type === "th"
                     ? {
-                        children: headerContent(
-                          content,
-                          column.align === "end" ? "end" : "start",
-                        ),
+                        children:
+                          column.actions &&
+                          genericActionCaption(textOf(content)) ? (
+                            // A column of row controls needs no visible
+                            // "Action" title; screen readers still hear it.
+                            <span className="sr-only">{content}</span>
+                          ) : (
+                            headerContent(
+                              content,
+                              column.align === "end" ? "end" : "start",
+                            )
+                          ),
                       }
                     : {}),
                   ...(endActions

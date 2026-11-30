@@ -210,7 +210,13 @@ test.describe("PR 29 Dashboard, Suppliers, alert and sidebar", () => {
       ).toBeVisible();
       const result = await page.evaluate(() => {
         const table = document.querySelector(".suppliers-overview table")!;
-        const headers = Array.from(table.querySelectorAll("thead th"));
+        // The row-controls column title is for screen readers only.
+        const headers = Array.from(
+          table.querySelectorAll("thead th:not(.table-actions)"),
+        );
+        const hiddenActionTitle = Array.from(
+          table.querySelectorAll("thead th.table-actions"),
+        ).every((th) => th.querySelector(":scope > .sr-only"));
         const labels = headers.map((th) =>
           th.querySelector(".table-header-label")!.getBoundingClientRect(),
         );
@@ -235,11 +241,13 @@ test.describe("PR 29 Dashboard, Suppliers, alert and sidebar", () => {
               );
         });
         return {
+          hiddenActionTitle,
           tops: labels.map((rect) => Math.round(rect.top)),
           heights: labels.map((rect) => Math.round(rect.height)),
           edges,
         };
       });
+      expect(result.hiddenActionTitle, `${width} Action title`).toBe(true);
       expect(new Set(result.tops).size, `${width} tops`).toBe(1);
       expect(
         Math.max(...result.heights),
