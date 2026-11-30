@@ -1249,9 +1249,11 @@ button.reading-check-marker[aria-haspopup] {
     box-shadow: var(--shadow-row-divider);
   }
   /* A number column ends on its right edge; give the text column after it a
-     wider gap so each title clearly belongs to its own values. */
+     wider gap so each title clearly belongs to its own values. The table
+     sets data-number-gap only when every visible column still fits. */
   :root
     .ui-data-table:not(.is-phone-list)
+    table[data-number-gap]
     tr
     > :is(th, td).numeric:not(.table-actions)
     + :is(th, td):not(.numeric, .table-actions) {

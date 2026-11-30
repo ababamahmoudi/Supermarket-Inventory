@@ -705,6 +705,7 @@ export function DataTable({
         ),
         collapsed: [],
         minimums: resolvedColumns.map(() => 0),
+        numberGap: !printing,
       };
   const visibleIndexes = new Set(layout.visible);
   const visibleColumns = layout.visible.map((index) => resolvedColumns[index]);
@@ -1274,6 +1275,7 @@ export function DataTable({
         ref={tableRef}
         className="has-defined-columns"
         data-visible-column-count={visibleColumns.length}
+        data-number-gap={layout.numberGap || undefined}
         style={
           {
             "--table-min-width": `${Math.ceil((flexibleWeight + reservedWidth || totalWeight) + separateDetailsWidth)}px`,

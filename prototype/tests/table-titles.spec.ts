@@ -8,7 +8,8 @@ import { setLanguage, signIn } from "./helpers";
  * 1. All visible titles in one header row share one centre line.
  * 2. Each title starts (text) or ends (numbers) on the same edge as its values.
  * 3. A number column and the text column after it are at least 36 px apart,
- *    so a right-aligned title is never read as the neighbour's title.
+ *    so a right-aligned title is never read as the neighbour's title. A
+ *    narrow card without room keeps the normal gap; at 1440 px all have room.
  * 4. A column of row controls has no visible "Action"/"Details" title.
  */
 const pages = [
@@ -25,8 +26,8 @@ const pages = [
   "history",
 ];
 
-async function measureTitles(page: Page) {
-  return page.evaluate(() => {
+async function measureTitles(page: Page, requireNumberGap: boolean) {
+  return page.evaluate((requireNumberGap) => {
     const failures: string[] = [];
     const rtl = document.documentElement.dir === "rtl";
     const visible = (element: Element) => {
@@ -92,6 +93,12 @@ async function measureTitles(page: Page) {
       ).filter((row) => row.children.length === titles.length && visible(row));
       if (!rows.length) continue;
       measured += 1;
+      // The wider gap applies whenever every visible column still fits; a
+      // tight narrow card keeps the ordinary 24 px gap instead of hiding or
+      // squeezing a column. At 1440 px every list has room for it.
+      const numberGap = table.hasAttribute("data-number-gap");
+      if (requireNumberGap && !numberGap)
+        failures.push(`${name}: no room for the number-column gap`);
       const centres: { title: string; centre: number }[] = [];
       titles.forEach((th, index) => {
         const title = th.innerText.trim().replace(/\s+/g, " ");
@@ -123,6 +130,7 @@ async function measureTitles(page: Page) {
           );
         const next = titles[index + 1];
         if (
+          numberGap &&
           end &&
           next &&
           !next.classList.contains("numeric") &&
@@ -149,7 +157,7 @@ async function measureTitles(page: Page) {
         );
     }
     return { measured, failures };
-  });
+  }, requireNumberGap);
 }
 
 for (const language of ["en", "fa"] as const)
@@ -173,7 +181,7 @@ for (const language of ["en", "fa"] as const)
           .waitFor({ state: "visible", timeout: 5000 })
           .catch(() => undefined);
         await page.evaluate(() => document.fonts.ready);
-        const result = await measureTitles(page);
+        const result = await measureTitles(page, width >= 1440);
         measured += result.measured;
         failures.push(...result.failures.map((f) => `${route}: ${f}`));
       }
