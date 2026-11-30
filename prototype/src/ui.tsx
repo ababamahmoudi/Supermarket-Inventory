@@ -545,6 +545,19 @@ export function PageHeader({
     </header>
   );
 }
+/** Captions that only say "this column holds the row's controls". */
+const genericActionCaptions = new Set([
+  "action",
+  "actions",
+  "details",
+  "عملیات",
+  "اقدام",
+  "جزئیات",
+]);
+function genericActionCaption(text: string) {
+  return genericActionCaptions.has(text.trim().toLowerCase());
+}
+
 export function DataTable({
   children,
   className,
@@ -692,6 +705,7 @@ export function DataTable({
         ),
         collapsed: [],
         minimums: resolvedColumns.map(() => 0),
+        numberGap: !printing,
       };
   const visibleIndexes = new Set(layout.visible);
   const visibleColumns = layout.visible.map((index) => resolvedColumns[index]);
@@ -1135,10 +1149,18 @@ export function DataTable({
                   },
                   ...(cell.type === "th"
                     ? {
-                        children: headerContent(
-                          content,
-                          column.align === "end" ? "end" : "start",
-                        ),
+                        children:
+                          column.actions &&
+                          genericActionCaption(textOf(content)) ? (
+                            // A column of row controls needs no visible
+                            // "Action" title; screen readers still hear it.
+                            <span className="sr-only">{content}</span>
+                          ) : (
+                            headerContent(
+                              content,
+                              column.align === "end" ? "end" : "start",
+                            )
+                          ),
                       }
                     : {}),
                   ...(endActions
@@ -1253,6 +1275,7 @@ export function DataTable({
         ref={tableRef}
         className="has-defined-columns"
         data-visible-column-count={visibleColumns.length}
+        data-number-gap={layout.numberGap || undefined}
         style={
           {
             "--table-min-width": `${Math.ceil((flexibleWeight + reservedWidth || totalWeight) + separateDetailsWidth)}px`,

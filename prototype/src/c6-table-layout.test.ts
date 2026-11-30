@@ -102,3 +102,26 @@ it("honors opt-in fixed outer widths and keeps omitted fields available without 
       .minimums,
   ).toEqual([180]);
 });
+
+describe("wider gap after a number column", () => {
+  const priced = [
+    { key: "name", label: "Product", minWidth: 200, required: true },
+    { key: "total", label: "Total", minWidth: 100, align: "end" as const },
+    { key: "status", label: "Status", minWidth: 160 },
+    { key: "actions", label: "Action", width: 100, actions: true },
+  ];
+  it("reserves 16 px for the text column after a number column when it fits", () => {
+    const result = allocateTableColumns(priced, 800, false);
+    expect(result.numberGap).toBe(true);
+    expect(result.visible).toEqual([0, 1, 2, 3]);
+    expect(result.minimums[2]).toBe(176);
+    expect(result.minimums[1]).toBe(100);
+  });
+  it("keeps the normal gap rather than hiding a column when space is tight", () => {
+    const tight = 200 + 100 + 160 + 140 + 36 + 8;
+    const result = allocateTableColumns(priced, tight, false);
+    expect(result.visible).toEqual([0, 1, 2, 3]);
+    expect(result.numberGap).toBe(false);
+    expect(result.minimums[2]).toBe(160);
+  });
+});
