@@ -57,6 +57,13 @@ for (const language of ["en", "fa"] as const) {
         );
         const misaligned: string[] = [];
         headings.forEach((heading, index) => {
+          // The row-controls column has no visible title (screen readers
+          // only), so there is no visible title edge to compare.
+          if (heading.classList.contains("table-actions")) {
+            if (!heading.querySelector(":scope > .sr-only"))
+              misaligned.push(`${heading.innerText}: visible over controls`);
+            return;
+          }
           const end = getComputedStyle(heading).textAlign === "end";
           const edge = (box: { left: number; right: number }) =>
             end !== rtl ? box.right : box.left;

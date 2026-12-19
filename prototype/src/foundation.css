@@ -15,6 +15,8 @@
   --empty-value: var(--text-muted);
   --table-edge-padding: 0px;
   --table-cell-padding: 12px;
+  /* 12 px after the number + 28 px before the next text column = 40 px gap. */
+  --table-number-gap: 28px;
 }
 
 /* Opt-in forms on surface cards retain the ordinary field states and borders. */
@@ -1240,12 +1242,28 @@ button.reading-check-marker[aria-haspopup] {
     padding-inline: var(--table-cell-padding);
     vertical-align: middle;
   }
+  /* Column titles: one centre line for plain and sortable titles, and a
+     hairline that ties the title row to the values beneath it. */
   :root .ui-data-table:not(.is-phone-list) thead th {
-    vertical-align: bottom;
+    vertical-align: middle;
+    box-shadow: var(--shadow-row-divider);
+  }
+  /* A number column ends on its right edge; give the text column after it a
+     wider gap so each title clearly belongs to its own values. The table
+     sets data-number-gap only when every visible column still fits. */
+  :root
+    .ui-data-table:not(.is-phone-list)
+    table[data-number-gap]
+    tr
+    > :is(th, td).numeric:not(.table-actions)
+    + :is(th, td):not(.numeric, .table-actions) {
+    padding-inline-start: var(--table-number-gap);
   }
   :root .ui-data-table th > :is(button, .ui-button.button) {
     display: inline-flex;
-    align-items: baseline;
+    /* Centre the caption inside the taller sort button so it shares the
+       centre line of plain (non-sortable) titles. */
+    align-items: center;
     justify-content: flex-start;
     inline-size: 100%;
     min-inline-size: 0;

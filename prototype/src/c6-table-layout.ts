@@ -123,6 +123,35 @@ export function columnMinimumWidth(
   return 128;
 }
 
+/**
+ * A text column that follows a number column starts after a wider gap
+ * (`--table-number-gap`, 28 px instead of the 12 px cell padding). The extra
+ * 16 px are reserved in its minimum, and only when every visible column still
+ * fits: the gap never squeezes content or hides a column.
+ */
+export const tableNumberGapExtra = 16;
+const isEndColumn = (column: ResponsiveColumn | undefined) =>
+  Boolean(column && column.align === "end" && !column.actions);
+export function numberGapExtras(
+  columns: readonly ResponsiveColumn[],
+  visible: readonly number[],
+): number[] {
+  const extras = columns.map(() => 0);
+  visible.forEach((index, position) => {
+    const previous = columns[visible[position - 1]];
+    const column = columns[index];
+    if (
+      position > 0 &&
+      isEndColumn(previous) &&
+      column.align !== "end" &&
+      !column.actions &&
+      fixedColumnWidth(column) === null
+    )
+      extras[index] = tableNumberGapExtra;
+  });
+  return extras;
+}
+
 /** Width-hidden columns are temporary and never mutate saved user preferences. */
 export function allocateTableColumns(
   columns: readonly ResponsiveColumn[],
@@ -130,8 +159,13 @@ export function allocateTableColumns(
   mobile: boolean,
   measuredMinimums: readonly number[] = [],
   reserveDetails = true,
-): { visible: number[]; collapsed: number[]; minimums: number[] } {
-  const minimums = columns.map(
+): {
+  visible: number[];
+  collapsed: number[];
+  minimums: number[];
+  numberGap: boolean;
+} {
+  const baseMinimums = columns.map(
     (column, index) =>
       fixedColumnWidth(column) ??
       (column.actions && (measuredMinimums[index] ?? 0) > 0
@@ -144,6 +178,10 @@ export function allocateTableColumns(
   let visible = columns.flatMap((column, index) =>
     column.hidden ? [] : [index],
   );
+  const withGaps = (shown: readonly number[]) => {
+    const extras = numberGapExtras(columns, shown);
+    return baseMinimums.map((minimum, index) => minimum + extras[index]);
+  };
   if (mobile) {
     visible = visible.filter(
       (index) =>
@@ -166,7 +204,8 @@ export function allocateTableColumns(
           (columns[b].priority ?? b + 1) - (columns[a].priority ?? a + 1),
       );
     while (
-      visible.reduce((total, index) => total + minimums[index], 0) > budget &&
+      visible.reduce((total, index) => total + baseMinimums[index], 0) >
+        budget &&
       candidates.length
     ) {
       const omit = candidates.shift()!;
@@ -174,9 +213,16 @@ export function allocateTableColumns(
     }
   }
   const shown = new Set(visible);
+  const gapped = withGaps(visible);
+  const numberGap =
+    mobile ||
+    availableWidth <= 0 ||
+    visible.reduce((total, index) => total + gapped[index], 0) <=
+      Math.max(0, availableWidth - (reserveDetails ? 36 : 0));
   return {
     visible,
     collapsed: columns.flatMap((_, index) => (shown.has(index) ? [] : [index])),
-    minimums,
+    minimums: numberGap ? gapped : baseMinimums,
+    numberGap,
   };
 }

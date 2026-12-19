@@ -804,3 +804,11 @@ Decision: remove the general ending setting (code, Settings controls, resolver) 
 A raised price is a suggestion: the engine returns the lower band price (`rounded_up_from`) and whether it meets the minimum margin. Receiving, Approvals, the Price tester, weighed product editors and container rows explain it; where a price can be chosen (receiving, approvals, weighed product editor) Use lower makes it an attributed manual proposal that still goes through approval.
 
 Why: matches the owner's rule exactly, keeps configuration-only changes for other companies (corrections list + category switch), and keeps one explanation path everywhere.
+
+## 2026-11-30 — Fix column titles in the shared table, with a page-wide measurement
+
+Context: Ali kept seeing column titles that did not seem to belong to their values and considered removing titles. A Chrome audit of all 20 pages showed every list already uses `DataTable`, and title edges already matched value edges. The misalignment Ali saw came from titles on different heights (sortable titles are 32 px buttons, plain titles are text, and the header row was bottom-aligned), a 24 px gap between a right-aligned number and the next left-aligned text column, and a visible "Action" title over mixed controls.
+
+Decision: keep the titles. Centre the header row, draw a hairline under it, widen the gap after number columns to 40 px (`--table-number-gap`), and hide generic Action/Details titles visually in the shared component. Add one page-wide browser test that measures these rules on every list page instead of per-screen proofs.
+
+Why: the fix lives in the shared table, so every list gets it at once, and the new test fails if any screen drifts again (it reports 17 problems on the previous code).
